@@ -1,0 +1,51 @@
+# Brawl Screenshot Converter
+
+Converts Super Smash Bros. Brawl screenshot `.bin` files (saved to SD card) to JPEG. Also handles widescreen pictures correctly.
+
+Reverse-engineered & coded by Claude Sonnet 4.6.
+
+## Usage
+
+```sh
+brawl-screenshot-converter [-o dir] file.bin [file.bin ...]
+```
+
+```
+  -o string   output directory (default: same directory as the input file)
+```
+
+**Convert a single file:**
+```sh
+brawl-screenshot-converter al_080229_1940.bin
+# → al_080229_1940.jpg  [16:9]
+```
+
+**Convert all screenshots on an SD card:**
+```sh
+brawl-screenshot-converter -o ~/Pictures/brawl /Volumes/SD/private/wii/app/RSBP/st/*.bin
+```
+
+The detected aspect ratio is printed for every file:
+```
+OK  al_260518_1425.bin      -> /output/al_260518_1425.jpg  [16:9]
+OK  al_260518_1426.bin      -> /output/al_260518_1426.jpg  [4:3]
+```
+
+## Building
+
+Requires Go 1.21+.
+
+```sh
+git clone https://github.com/WiiDatabase/brawl-screenshot-converter
+cd brawl-screenshot-converter
+go build -o brawl-screenshot-converter .
+```
+
+Pre-built binaries for Linux, macOS, and Windows are available on the
+[Releases](https://github.com/WiiDatabase/brawl-screenshot-converter/releases) page.
+
+## How it works
+
+See [REVERSE_ENGINEERING.md](REVERSE_ENGINEERING.md) for a full writeup of the
+`.bin` format, including the AES key, the LZSS algorithm, and how the aspect ratio
+is detected.
