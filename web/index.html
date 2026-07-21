@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Brawl Screenshot Converter</title>
+    <meta name="description"
+        content="Convert Super Smash Bros. Brawl screenshot .bin files to JPEG right in your browser. Widescreen shots supported.">
+    <link rel="icon" href="favicon.ico" sizes="16x16">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Brawl Screenshot Converter">
+    <meta property="og:url" content="https://brawl-screenshot-converter.wiidb.de/">
+    <meta property="og:title" content="Brawl Screenshot Converter">
+    <meta property="og:description"
+        content="Convert Super Smash Bros. Brawl screenshot .bin files to JPEG right in your browser. Widescreen shots supported.">
+    <meta property="og:image" content="https://brawl-screenshot-converter.wiidb.de/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Brawl Screenshot Converter">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Brawl Screenshot Converter">
+    <meta name="twitter:description"
+        content="Convert Super Smash Bros. Brawl screenshot .bin files to JPEG right in your browser. Widescreen shots supported.">
+    <meta name="twitter:image" content="https://brawl-screenshot-converter.wiidb.de/og-image.png">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            background: #e4e4e6;
+        }
+
+        body {
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        a {
+            color: #e86a00;
+        }
+
+        a:hover {
+            color: #ff8c1a;
+        }
+
+        /* ── Top bar ─────────────────────────────────────────── */
+        #topbar {
+            background: linear-gradient(#ffffff, #e9e9eb 60%, #d8d8db);
+            border-bottom: 4px solid #000;
+            padding: 8px 0 6px;
+        }
+
+        #topbar .inner {
+            width: 780px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pill {
+            border: 2px solid #8a8a8e;
+            border-radius: 999px;
+            color: #8a8a8e;
+            font-weight: bold;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            padding: 1px 12px;
+        }
+
+        #wiidb {
+            color: #7d7d82;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: -0.03em;
+        }
+
+        #wiidb sup {
+            font-size: 8px;
+            font-weight: normal;
+        }
+
+        /* ── Banner ──────────────────────────────────────────── */
+        #banner {
+            width: 780px;
+            margin: 0 auto;
+            background:
+                radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 62%),
+                repeating-conic-gradient(from 0deg at 50% 45%, #cfe0f5 0deg 5deg, #eef5fd 5deg 10deg);
+            border-left: 1px solid #b7b7bb;
+            border-right: 1px solid #b7b7bb;
+            text-align: center;
+            padding: 26px 0 20px;
+        }
+
+        #logo {
+            display: inline-block;
+            transform: rotate(-2deg);
+        }
+
+        #logo .line1,
+        #logo .line2 {
+            font-family: "Arial Black", Arial, sans-serif;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 0.01em;
+            color: #f7e9b0;
+            background: linear-gradient(#fdf6d8 20%, #f3d878 45%, #cf9c2e 55%, #f6e59d 90%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter:
+                drop-shadow(1px 0 0 #2b1d00) drop-shadow(-1px 0 0 #2b1d00) drop-shadow(0 1px 0 #2b1d00) drop-shadow(0 -1px 0 #2b1d00) drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.45));
+        }
+
+        #logo .line1 {
+            font-size: 34px;
+            display: block;
+            line-height: 1.05;
+        }
+
+        #logo .line2 {
+            font-size: 52px;
+            display: block;
+            line-height: 1.0;
+        }
+
+        #tagline {
+            margin-top: 18px;
+            background: linear-gradient(#4a4a4a, #000 45%, #000 80%, #333);
+            border-top: 1px solid #999;
+            border-bottom: 1px solid #999;
+            color: #fff;
+            font-weight: bold;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 5px 0;
+        }
+
+        /* ── Layout ──────────────────────────────────────────── */
+        #page {
+            width: 780px;
+            margin: 0 auto;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        /* ── Sidebar ─────────────────────────────────────────── */
+        #sidebar {
+            width: 178px;
+            flex-shrink: 0;
+        }
+
+        #menu {
+            background: #000;
+            padding: 10px 8px 14px;
+        }
+
+        #menu h2 {
+            border: 1px solid #fff;
+            color: #fff;
+            font-size: 10px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .navbtn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(#4d4d4d, #1a1a1a 55%, #000);
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 11px;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .navbtn::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--stripe, #c00);
+        }
+
+        .navbtn:hover {
+            border-color: #999;
+            color: #fff;
+            background: linear-gradient(#5d5d5d, #2a2a2a 55%, #000);
+        }
+
+        .navbtn .ico {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            background: linear-gradient(var(--ico1, #7fb3ff), var(--ico2, #1a56c4));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* ── Content ─────────────────────────────────────────── */
+        #content {
+            flex: 1;
+            background: #fff;
+            border-right: 1px solid #b7b7bb;
+            min-height: 500px;
+            padding-bottom: 30px;
+        }
+
+        #breadcrumb {
+            padding: 8px 14px 6px;
+            font-size: 10px;
+            color: #777;
+        }
+
+        #breadcrumb a {
+            font-weight: bold;
+        }
+
+        .titlebar {
+            background: #000;
+            color: #fff;
+            padding: 8px 14px 10px 22px;
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .titlebar::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            bottom: 10px;
+            width: 6px;
+            background: linear-gradient(#7fb3ff, #1a56c4);
+        }
+
+        .titlebar h1 {
+            font-size: 15px;
+            letter-spacing: 0.02em;
+        }
+
+        .section {
+            padding: 0 14px;
+        }
+
+        .lead {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .note {
+            color: #666;
+            font-size: 10px;
+        }
+
+        /* ── Drop zone ───────────────────────────────────────── */
+        #dropzone {
+            border: 2px dashed #9db8dd;
+            border-radius: 10px;
+            background:
+                radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%),
+                repeating-conic-gradient(from 0deg at 50% 50%, #e7f0fb 0deg 6deg, #f7fbff 6deg 12deg);
+            text-align: center;
+            padding: 34px 16px;
+            margin: 0 14px 10px;
+            cursor: pointer;
+        }
+
+        #dropzone:hover,
+        #dropzone.dragover {
+            border-color: #e86a00;
+        }
+
+        #dropzone .icon {
+            font-size: 30px;
+        }
+
+        #dropzone strong {
+            display: block;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        #dropzone span {
+            color: #777;
+            font-size: 10px;
+        }
+
+        #dropzone.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        #status {
+            text-align: center;
+            color: #777;
+            font-size: 10px;
+            min-height: 1.5em;
+            margin-bottom: 6px;
+        }
+
+        /* ── Results ─────────────────────────────────────────── */
+        #toolbar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dotted #aaa;
+            border-bottom: 1px dotted #aaa;
+            margin: 12px 14px;
+            padding: 6px 2px;
+        }
+
+        #toolbar.visible {
+            display: flex;
+        }
+
+        #summary {
+            color: #555;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .arrowlink {
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 11px;
+            color: #e86a00;
+        }
+
+        .arrowlink::before {
+            content: "▶ ";
+            color: #d40000;
+            font-size: 9px;
+        }
+
+        .arrowlink:hover {
+            color: #ff8c1a;
+            text-decoration: underline;
+        }
+
+        #results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 14px;
+        }
+
+        .card {
+            border: 1px solid #b0b0b4;
+            background: #fff;
+        }
+
+        .card img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .card .caption {
+            background: linear-gradient(#3d3d3d, #000);
+            color: #fff;
+            font-weight: bold;
+            font-size: 10px;
+            padding: 3px 8px 3px 14px;
+            position: relative;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card .caption::before {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 3px;
+            bottom: 3px;
+            width: 4px;
+            background: linear-gradient(#7fb3ff, #1a56c4);
+        }
+
+        .card .sub {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px;
+        }
+
+        .card .ratio {
+            color: #777;
+            font-size: 9px;
+        }
+
+        .card.error {
+            border-color: #d40000;
+        }
+
+        .card.error .caption::before {
+            background: linear-gradient(#ff8a8a, #a00);
+        }
+
+        .card.error .errmsg {
+            padding: 8px;
+            color: #d40000;
+            font-size: 10px;
+            word-break: break-word;
+        }
+
+        /* ── Footer ──────────────────────────────────────────── */
+        #footer {
+            background: #000;
+            color: #fff;
+            margin-top: 30px;
+        }
+
+        #footer .inner {
+            width: 780px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 14px;
+            font-size: 10px;
+        }
+
+        #footer a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #footer a:hover {
+            text-decoration: underline;
+            color: #fff;
+        }
+
+        #footer .gh {
+            color: #bbb;
+        }
+
+        #footer .gh a {
+            color: #e86a00;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="topbar">
+        <div class="inner">
+            <span class="pill">Unofficial</span>
+            <span id="wiidb">Wii<sup>&trade;</sup></span>
+        </div>
+    </div>
+
+    <div id="banner">
+        <div id="logo">
+            <span class="line1">Brawl Screenshot</span>
+            <span class="line2">Converter!!</span>
+        </div>
+        <div id="tagline">Converts Super Smash Bros. Brawl screenshots to JPEG</div>
+    </div>
+
+    <div id="page">
+        <div id="sidebar">
+            <div id="menu">
+                <a class="navbtn" href="#" onclick="return false" style="--stripe:#1a56c4">
+                    <span class="ico">📸</span>Converter
+                </a>
+                <a class="navbtn"
+                    href="https://github.com/WiiDatabase/brawl-screenshot-converter/blob/master/REVERSE_ENGINEERING.md"
+                    target="_blank" style="--stripe:#d40000; --ico1:#ff8a8a; --ico2:#a00000">
+                    <span class="ico">🔍</span>How it works
+                </a>
+                <a class="navbtn" href="https://github.com/WiiDatabase/brawl-screenshot-converter" target="_blank"
+                    style="--stripe:#2e9e3f; --ico1:#8fe09b; --ico2:#1c7a2c">
+                    <span class="ico">💾</span>Source code
+                </a>
+                <a class="navbtn" href="https://github.com/WiiDatabase/brawl-screenshot-converter/releases"
+                    target="_blank" style="--stripe:#e8a000; --ico1:#ffd98a; --ico2:#c07f00">
+                    <span class="ico">⬇️</span>CLI download
+                </a>
+            </div>
+        </div>
+
+        <div id="content">
+            <div id="breadcrumb"><a href="#">Home</a> &nbsp;&gt;&nbsp; <a href="#">Gameplay</a> &nbsp;&gt;&nbsp;
+                Screenshot Converter</div>
+            <div class="titlebar">
+                <h1>Screenshot Converter</h1>
+            </div>
+
+            <div class="section">
+                <p class="lead">Convert your snapshots!</p>
+                <p style="margin-bottom: 12px;">Took snapshots with the in-game camera and saved them to your SD card?
+                    Drop the <b>.bin</b> files from <b>/private/wii/app/RSBx/al/</b> below and get regular JPEG images.
+                    Everything runs locally in your browser. <span class="note">Widescreen shots also work!</span></p>
+            </div>
+
+            <div id="dropzone" class="disabled" role="button" tabindex="0" aria-label="Select .bin files">
+                <div class="icon">📸</div>
+                <strong>Drop .bin file(s) here</strong>
+                <span>or click to choose files</span>
+                <input type="file" id="fileinput" accept=".bin" multiple hidden>
+            </div>
+            <p id="status">Loading WebAssembly module&hellip;</p>
+
+            <div id="toolbar">
+                <span id="summary"></span>
+                <button class="arrowlink" id="downloadAll">Download all</button>
+            </div>
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <div id="footer">
+        <div class="inner">
+            <span class="gh">Fan project, not affiliated with Nintendo. <a
+                    href="https://github.com/WiiDatabase/brawl-screenshot-converter" target="_blank">Source on
+                    GitHub</a></span>
+            <a href="#" id="totop">Back to top &#9650;</a>
+        </div>
+    </div>
+
+    <script src="wasm_exec.js"></script>
+    <script>
+        const dropzone = document.getElementById("dropzone");
+        const fileinput = document.getElementById("fileinput");
+        const status = document.getElementById("status");
+        const results = document.getElementById("results");
+        const toolbar = document.getElementById("toolbar");
+        const summary = document.getElementById("summary");
+        const downloads = [];
+
+        document.getElementById("totop").addEventListener("click", (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        const go = new Go();
+        WebAssembly.instantiateStreaming(fetch("converter.wasm"), go.importObject)
+            .then((result) => {
+                go.run(result.instance);
+                dropzone.classList.remove("disabled");
+                status.textContent = "";
+            })
+            .catch((err) => {
+                status.textContent = "Failed to load WebAssembly module: " + err;
+            });
+
+        dropzone.addEventListener("click", () => fileinput.click());
+        dropzone.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileinput.click(); }
+        });
+        fileinput.addEventListener("change", () => {
+            handleFiles(fileinput.files);
+            fileinput.value = "";
+        });
+
+        ["dragenter", "dragover"].forEach((ev) =>
+            dropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dropzone.classList.add("dragover");
+            })
+        );
+        ["dragleave", "drop"].forEach((ev) =>
+            dropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove("dragover");
+            })
+        );
+        dropzone.addEventListener("drop", (e) => handleFiles(e.dataTransfer.files));
+
+        async function handleFiles(fileList) {
+            const files = [...fileList];
+            if (files.length === 0) return;
+
+            let ok = 0, failed = 0;
+            for (const file of files) {
+                status.textContent = `Converting ${file.name}…`;
+                await new Promise((r) => setTimeout(r));
+                const data = new Uint8Array(await file.arrayBuffer());
+                const result = convertBrawlScreenshot(data);
+                const outName = file.name.replace(/\.[^.]*$/, "") + ".jpg";
+
+                if (result.error) {
+                    failed++;
+                    addErrorCard(file.name, result.error);
+                } else {
+                    ok++;
+                    addResultCard(outName, result.jpeg, result.ratio);
+                }
+            }
+            status.textContent = "";
+            updateSummary(ok, failed);
+        }
+
+        function addResultCard(name, jpegBytes, ratio) {
+            const blob = new Blob([jpegBytes], { type: "image/jpeg" });
+            const url = URL.createObjectURL(blob);
+            downloads.push({ url, name });
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = name;
+            img.loading = "lazy";
+
+            const caption = document.createElement("div");
+            caption.className = "caption";
+            caption.textContent = name;
+            caption.title = name;
+
+            const sub = document.createElement("div");
+            sub.className = "sub";
+
+            const ratioEl = document.createElement("span");
+            ratioEl.className = "ratio";
+            ratioEl.textContent = ratio;
+
+            const dl = document.createElement("a");
+            dl.className = "arrowlink";
+            dl.href = url;
+            dl.download = name;
+            dl.textContent = "Download";
+
+            sub.append(ratioEl, dl);
+            card.append(img, caption, sub);
+            results.prepend(card);
+        }
+
+        function addErrorCard(name, message) {
+            const card = document.createElement("div");
+            card.className = "card error";
+
+            const caption = document.createElement("div");
+            caption.className = "caption";
+            caption.textContent = name;
+            caption.title = name;
+
+            const err = document.createElement("div");
+            err.className = "errmsg";
+            err.textContent = message;
+
+            card.append(caption, err);
+            results.prepend(card);
+        }
+
+        let totalOk = 0, totalFailed = 0;
+        function updateSummary(ok, failed) {
+            totalOk += ok;
+            totalFailed += failed;
+            toolbar.classList.add("visible");
+            summary.textContent = `${totalOk} converted` + (totalFailed ? `, ${totalFailed} failed` : "");
+            document.getElementById("downloadAll").style.display = totalOk > 1 ? "" : "none";
+        }
+
+        document.getElementById("downloadAll").addEventListener("click", async () => {
+            for (const { url, name } of downloads) {
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = name;
+                a.click();
+                await new Promise((r) => setTimeout(r, 150));
+            }
+        });
+    </script>
+</body>
+
+</html>

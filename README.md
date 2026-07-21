@@ -48,6 +48,24 @@ go build -o brawl-screenshot-converter .
 Pre-built binaries for Linux, macOS, and Windows are available on the
 [Releases](https://github.com/WiiDatabase/brawl-screenshot-converter/releases) page.
 
+## Web version
+
+The converter also runs entirely in the browser via WebAssembly. Drop `.bin`
+files onto the page, preview the results, and download the JPEGs — no files
+leave your machine.
+
+Build the static site into `web/`:
+
+```sh
+./build-wasm.sh
+```
+
+Then serve the `web/` directory with any static file server:
+
+```sh
+python3 -m http.server -d web 8080
+```
+
 ## How it works
 
 See [REVERSE_ENGINEERING.md](REVERSE_ENGINEERING.md) for a full writeup of the
