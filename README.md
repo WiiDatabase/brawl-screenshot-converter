@@ -7,11 +7,12 @@ Reverse-engineered & coded by Claude Sonnet 4.6.
 ## Usage
 
 ```sh
-brawl-screenshot-converter [-o dir] <file.bin|directory> ...
-```
+Usage: brawl-screenshot-converter [-o dir] <file.bin|directory> ...
 
-```
-  -o, --output string   output directory (default: same directory as the input file)
+Converts Super Smash Bros. Brawl screenshot .bin files to JPEG.
+Directories are scanned for .bin files.
+
+  -o, --output string   output directory (default: same as input file)
   -V, --version         print version and exit
 ```
 
