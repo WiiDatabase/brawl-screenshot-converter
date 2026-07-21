@@ -520,11 +520,6 @@
         const summary = document.getElementById("summary");
         const downloads = [];
 
-        document.getElementById("totop").addEventListener("click", (e) => {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-
         const go = new Go();
         WebAssembly.instantiateStreaming(fetch("converter.wasm"), go.importObject)
             .then((result) => {
