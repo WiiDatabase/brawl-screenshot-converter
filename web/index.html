@@ -226,9 +226,11 @@
         #content {
             flex: 1;
             background: #fff;
-            border-right: 1px solid #b7b7bb;
+            border: solid #b7b7bb;
+            border-width: 0 1px 1px;
             min-height: 500px;
             padding-bottom: 30px;
+            margin-bottom: 30px;
         }
 
         #breadcrumb {
@@ -436,42 +438,6 @@
             font-size: 10px;
             word-break: break-word;
         }
-
-        /* ── Footer ──────────────────────────────────────────── */
-        #footer {
-            background: #000;
-            color: #fff;
-            margin-top: 30px;
-        }
-
-        #footer .inner {
-            width: 780px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 14px;
-            font-size: 10px;
-        }
-
-        #footer a {
-            color: #fff;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        #footer a:hover {
-            text-decoration: underline;
-            color: #fff;
-        }
-
-        #footer .gh {
-            color: #bbb;
-        }
-
-        #footer .gh a {
-            color: #e86a00;
-        }
     </style>
 </head>
 
@@ -541,15 +507,6 @@
                 <button class="arrowlink" id="downloadAll">Download all</button>
             </div>
             <div id="results"></div>
-        </div>
-    </div>
-
-    <div id="footer">
-        <div class="inner">
-            <span class="gh">Fan project, not affiliated with Nintendo. <a
-                    href="https://github.com/WiiDatabase/brawl-screenshot-converter" target="_blank">Source on
-                    GitHub</a></span>
-            <a href="#" id="totop">Back to top &#9650;</a>
         </div>
     </div>
 
