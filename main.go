@@ -5,16 +5,18 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"encoding/hex"
-	"flag"
 	"fmt"
 	"image"
 	"image/jpeg"
 	"os"
 	"path/filepath"
+	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"sync/atomic"
 
+	flag "github.com/spf13/pflag"
 	"golang.org/x/image/draw"
 )
 
@@ -27,7 +29,21 @@ const (
 
 	widescreenWidth  = 854
 	widescreenHeight = 480
+
+	lzssMaxOutput = 64 << 20
 )
+
+var version = "dev"
+
+func versionString() string {
+	if version != "dev" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return version
+}
 
 var aesKey []byte
 
@@ -57,6 +73,9 @@ func lzssDecompress(data []byte) []byte {
 	pos := 0
 	n := len(data)
 	for pos < n {
+		if len(out) > lzssMaxOutput {
+			return out
+		}
 		ctrl := data[pos]
 		pos++
 		for bit := 7; bit >= 0; bit-- {
@@ -136,32 +155,20 @@ func decodeFile(decrypted []byte) (decodeResult, error) {
 // the scan stream without the mandatory 0x00 stuffing byte. Go's strict decoder
 // rejects these. We repair them before decoding.
 func repairJPEG(jpegData []byte) []byte {
-	// Find SOS marker (0xFF 0xDA)
-	sosIdx := -1
-	for i := 0; i < len(jpegData)-1; i++ {
-		if jpegData[i] == 0xff && jpegData[i+1] == 0xda {
-			sosIdx = i
-			break
-		}
-	}
-	if sosIdx < 0 {
+	sosIdx := bytes.Index(jpegData, []byte{0xff, 0xda})
+	if sosIdx < 0 || sosIdx+3 >= len(jpegData) {
 		return jpegData
 	}
 	// Skip the SOS segment header: marker(2) + length(2) + length_value bytes
-	if sosIdx+3 >= len(jpegData) {
-		return jpegData
-	}
 	sosLen := int(jpegData[sosIdx+2])<<8 | int(jpegData[sosIdx+3])
 	scanStart := sosIdx + 2 + sosLen
-
 	if scanStart >= len(jpegData) {
 		return jpegData
 	}
 
-	header := jpegData[:scanStart]
 	scan := jpegData[scanStart:]
-
-	var fixed []byte
+	fixed := make([]byte, 0, len(jpegData)+len(scan)/64)
+	fixed = append(fixed, jpegData[:scanStart]...)
 	for i := 0; i < len(scan); i++ {
 		fixed = append(fixed, scan[i])
 		if scan[i] == 0xff && i+1 < len(scan) {
@@ -173,8 +180,7 @@ func repairJPEG(jpegData []byte) []byte {
 			}
 		}
 	}
-
-	return append(header, fixed...)
+	return fixed
 }
 
 // stretchWidescreenResult carries the output bytes and whether the stretch was applied.
@@ -184,24 +190,19 @@ type stretchWidescreenResult struct {
 }
 
 func stretchWidescreen(jpegData []byte) stretchWidescreenResult {
-	tryDecode := func(data []byte) (image.Image, error) {
-		img, err := jpeg.Decode(bytes.NewReader(data))
-		return img, err
-	}
-
-	img, err := tryDecode(jpegData)
+	img, err := jpeg.Decode(bytes.NewReader(jpegData))
 	if err != nil {
-		img, err = tryDecode(repairJPEG(jpegData))
-	}
-
-	if err != nil {
-		// Go's strict decoder can't handle this JPEG (likely missing byte stuffing
-		// that lenient decoders tolerate). Fall back to the raw 640×480 JPEG.
-		return stretchWidescreenResult{data: jpegData, stretched: false}
+		repaired := repairJPEG(jpegData)
+		img, err = jpeg.Decode(bytes.NewReader(repaired))
+		if err != nil {
+			// Go's strict decoder can't handle this JPEG even after repair.
+			// Fall back to the repaired 640×480 JPEG for lenient decoders.
+			return stretchWidescreenResult{data: repaired, stretched: false}
+		}
 	}
 
 	dst := image.NewRGBA(image.Rect(0, 0, widescreenWidth, widescreenHeight))
-	draw.CatmullRom.Scale(dst, dst.Bounds(), img, img.Bounds(), draw.Over, nil)
+	draw.CatmullRom.Scale(dst, dst.Bounds(), img, img.Bounds(), draw.Src, nil)
 
 	var buf bytes.Buffer
 	if err := jpeg.Encode(&buf, dst, &jpeg.Options{Quality: 95}); err != nil {
@@ -225,8 +226,8 @@ func convertFile(inputPath, outputDir string) error {
 		return fmt.Errorf("decode: %w", err)
 	}
 
-	if !bytes.HasPrefix(result.jpeg, []byte{0xff, 0xd8}) {
-		return fmt.Errorf("not a valid JPEG (got %02x %02x)", result.jpeg[0], result.jpeg[1])
+	if len(result.jpeg) < 2 || result.jpeg[0] != 0xff || result.jpeg[1] != 0xd8 {
+		return fmt.Errorf("not a valid JPEG (missing SOI marker)")
 	}
 
 	outJPEG := result.jpeg
@@ -255,23 +256,65 @@ func convertFile(inputPath, outputDir string) error {
 	return nil
 }
 
+func collectInputs(args []string) ([]string, error) {
+	var files []string
+	for _, arg := range args {
+		info, err := os.Stat(arg)
+		if err != nil {
+			return nil, err
+		}
+		if !info.IsDir() {
+			files = append(files, arg)
+			continue
+		}
+		entries, err := os.ReadDir(arg)
+		if err != nil {
+			return nil, err
+		}
+		found := false
+		for _, e := range entries {
+			if !e.IsDir() && strings.EqualFold(filepath.Ext(e.Name()), ".bin") {
+				files = append(files, filepath.Join(arg, e.Name()))
+				found = true
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("no .bin files in directory %s", arg)
+		}
+	}
+	return files, nil
+}
+
 func main() {
-	outputDir := flag.String("o", "", "output directory (default: same as input file)")
+	outputDir := flag.StringP("output", "o", "", "output directory (default: same as input file)")
+	showVersion := flag.BoolP("version", "V", false, "print version and exit")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: brawl-screenshot-converter [-o dir] file.bin ...\n\n")
-		fmt.Fprintf(os.Stderr, "Converts Super Smash Bros. Brawl screenshot .bin files to JPEG.\n\n")
+		fmt.Fprintf(os.Stderr, "Usage: brawl-screenshot-converter [-o dir] <file.bin|directory> ...\n\n")
+		fmt.Fprintf(os.Stderr, "Converts Super Smash Bros. Brawl screenshot .bin files to JPEG.\n")
+		fmt.Fprintf(os.Stderr, "Directories are scanned for .bin files.\n\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
 
-	files := flag.Args()
-	if len(files) == 0 {
+	if *showVersion {
+		fmt.Println("brawl-screenshot-converter", versionString())
+		return
+	}
+
+	if flag.NArg() == 0 {
 		flag.Usage()
+		os.Exit(1)
+	}
+
+	files, err := collectInputs(flag.Args())
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR %v\n", err)
 		os.Exit(1)
 	}
 
 	var failed atomic.Int64
 	var wg sync.WaitGroup
+	sem := make(chan struct{}, runtime.GOMAXPROCS(0))
 
 	for _, f := range files {
 		dir := *outputDir
@@ -279,13 +322,15 @@ func main() {
 			dir = filepath.Dir(f)
 		}
 		wg.Add(1)
-		go func(path, outDir string) {
+		go func() {
 			defer wg.Done()
-			if err := convertFile(path, outDir); err != nil {
-				fmt.Fprintf(os.Stderr, "ERROR %s: %v\n", filepath.Base(path), err)
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			if err := convertFile(f, dir); err != nil {
+				fmt.Fprintf(os.Stderr, "ERROR %s: %v\n", filepath.Base(f), err)
 				failed.Add(1)
 			}
-		}(f, dir)
+		}()
 	}
 	wg.Wait()
 

@@ -5,7 +5,8 @@ builds:
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     env: [CGO_ENABLED=0]
-    ldflags: [-s -w]
+    flags: [-trimpath]
+    ldflags: ["-s -w -buildid= -X main.version={{ .Version }}"]
 
 archives:
   - formats: [tar.gz]

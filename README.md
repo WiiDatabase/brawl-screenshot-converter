@@ -7,12 +7,15 @@ Reverse-engineered & coded by Claude Sonnet 4.6.
 ## Usage
 
 ```sh
-brawl-screenshot-converter [-o dir] file.bin [file.bin ...]
+brawl-screenshot-converter [-o dir] <file.bin|directory> ...
 ```
 
 ```
-  -o string   output directory (default: same directory as the input file)
+  -o, --output string   output directory (default: same directory as the input file)
+  -V, --version         print version and exit
 ```
+
+Directories are scanned for `.bin` files.
 
 **Convert a single file:**
 ```sh
@@ -22,7 +25,7 @@ brawl-screenshot-converter al_080229_1940.bin
 
 **Convert all screenshots on an SD card:**
 ```sh
-brawl-screenshot-converter -o ~/Pictures/brawl /Volumes/SD/private/wii/app/RSBP/st/*.bin
+brawl-screenshot-converter -o ~/Pictures/brawl /Volumes/SD/private/wii/app/RSBP/st
 ```
 
 The detected aspect ratio is printed for every file:
