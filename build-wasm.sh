@@ -32,7 +32,7 @@ mv "$OUT_DIR/assets/converter.wasm" "$OUT_DIR/assets/converter.${wasm_hash}.wasm
 mv "$OUT_DIR/assets/wasm_exec.js" "$OUT_DIR/assets/wasm_exec.${js_hash}.js"
 
 echo "→ Assembling $OUT_DIR/"
-install -m 0644 "$SRC_DIR/favicon.ico" "$SRC_DIR/og-image.png" "$SRC_DIR/_headers" "$OUT_DIR/"
+install -m 0644 "$SRC_DIR/favicon.ico" "$SRC_DIR/og-image.png" "$SRC_DIR/_headers" "$SRC_DIR/404.html" "$OUT_DIR/"
 sed -e "s|assets/converter\.wasm|assets/converter.${wasm_hash}.wasm|g" \
     -e "s|assets/wasm_exec\.js|assets/wasm_exec.${js_hash}.js|g" \
     "$SRC_DIR/index.html" >"$OUT_DIR/index.html"
