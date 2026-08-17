@@ -54,16 +54,20 @@ The converter also runs entirely in the browser via WebAssembly. Drop `.bin`
 files onto the page, preview the results, and download the JPEGs — no files
 leave your machine.
 
-Build the static site into `web/`:
+Build the static site into `site/`:
 
 ```sh
 ./build-wasm.sh
 ```
 
-Then serve the `web/` directory with any static file server:
+The sources live in `web/`. The build writes the WebAssembly module and
+`wasm_exec.js` to `site/assets/` with a content hash in the file name and
+rewrites the references in `index.html`, so every deployment gets fresh URLs.
+
+Then serve the `site/` directory with any static file server:
 
 ```sh
-python3 -m http.server -d web 8080
+python3 -m http.server -d site 8080
 ```
 
 ## How it works

@@ -8,6 +8,7 @@
     <meta name="description"
         content="Convert Super Smash Bros. Brawl screenshot .bin files to JPEG right in your browser. Widescreen shots supported.">
     <link rel="icon" href="favicon.ico" sizes="16x16">
+    <link rel="preload" href="assets/converter.wasm" as="fetch" type="application/wasm" crossorigin>
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Brawl Screenshot Converter">
@@ -510,7 +511,7 @@
         </div>
     </div>
 
-    <script src="wasm_exec.js"></script>
+    <script src="assets/wasm_exec.js"></script>
     <script>
         const dropzone = document.getElementById("dropzone");
         const fileinput = document.getElementById("fileinput");
@@ -521,7 +522,7 @@
         const downloads = [];
 
         const go = new Go();
-        WebAssembly.instantiateStreaming(fetch("converter.wasm"), go.importObject)
+        WebAssembly.instantiateStreaming(fetch("assets/converter.wasm"), go.importObject)
             .then((result) => {
                 go.run(result.instance);
                 dropzone.classList.remove("disabled");

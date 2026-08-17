@@ -1,5 +1,4 @@
 .pi-sessions/
 brawl-screenshot-converter
 dist/
-web/converter.wasm
-web/wasm_exec.js
+site/

@@ -1,17 +1,43 @@
 #!/usr/bin/env bash
 #
-# Builds the WebAssembly module and assembles the static site in web/.
+# Builds the WebAssembly module and assembles the static site in site/.
 
 set -euo pipefail
 cd "$(dirname "$0")"
 
+readonly SRC_DIR="web"
+readonly OUT_DIR="site"
+
+# First 8 hex digits of the file's SHA-256, used as the cache-busting name part.
+hash8() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -c1-8
+    else
+        shasum -a 256 "$1" | cut -c1-8
+    fi
+}
+
+rm -rf "$OUT_DIR"
+mkdir -p "$OUT_DIR/assets"
+
 echo "→ Building converter.wasm"
-GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w -buildid=" -o web/converter.wasm .
+GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w -buildid=" -o "$OUT_DIR/assets/converter.wasm" .
 
 echo "→ Copying wasm_exec.js from Go toolchain"
-install -m 0644 "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/wasm_exec.js
+install -m 0644 "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$OUT_DIR/assets/wasm_exec.js"
 
-size=$(du -h web/converter.wasm | cut -f1)
-echo "✓ Done (converter.wasm: ${size})"
-echo "  Serve the web/ directory with any static file server, e.g.:"
-echo "  python3 -m http.server -d web 8080"
+wasm_hash=$(hash8 "$OUT_DIR/assets/converter.wasm")
+js_hash=$(hash8 "$OUT_DIR/assets/wasm_exec.js")
+mv "$OUT_DIR/assets/converter.wasm" "$OUT_DIR/assets/converter.${wasm_hash}.wasm"
+mv "$OUT_DIR/assets/wasm_exec.js" "$OUT_DIR/assets/wasm_exec.${js_hash}.js"
+
+echo "→ Assembling $OUT_DIR/"
+install -m 0644 "$SRC_DIR/favicon.ico" "$SRC_DIR/og-image.png" "$SRC_DIR/_headers" "$OUT_DIR/"
+sed -e "s|assets/converter\.wasm|assets/converter.${wasm_hash}.wasm|g" \
+    -e "s|assets/wasm_exec\.js|assets/wasm_exec.${js_hash}.js|g" \
+    "$SRC_DIR/index.html" >"$OUT_DIR/index.html"
+
+size=$(du -h "$OUT_DIR/assets/converter.${wasm_hash}.wasm" | cut -f1)
+echo "✓ Done (converter.${wasm_hash}.wasm: ${size})"
+echo "  Serve the $OUT_DIR/ directory with any static file server, e.g.:"
+echo "  python3 -m http.server -d $OUT_DIR 8080"
