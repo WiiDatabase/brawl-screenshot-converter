@@ -1,14 +1,12 @@
-# Super Smash Bros. Brawl – Screenshot `.bin` Format
+# Super Smash Bros. Brawl screenshot `.bin` format
 
-**NOTE:** Reverse-engineered and written by Claude Sonnet 4.6.
+Reverse-engineered and written by Claude Sonnet 4.6.
 
-Reverse-engineered from the proprietary `.bin` files that SSBB saves to SD card.
-Analysed from three sample files (2× 16:9, 1× 4:3) by disassembling
-`bindecrypt.exe` and `out2jpg.exe` from the original `bin2jpg` tool (2008, [download here](https://wiidatabase.de/downloads/pc-tools/bin2jpg/)).
+The format was reverse-engineered from the proprietary `.bin` files that SSBB saves to an SD card. The analysis used three sample files, two 16:9 and one 4:3, along with disassembly of `bindecrypt.exe` and `out2jpg.exe` from the original `bin2jpg` tool (2008, [download here](https://wiidatabase.de/downloads/pc-tools/bin2jpg/)).
 
 ---
 
-## File Structure
+## File structure
 
 ```
 [.bin file]
@@ -21,9 +19,9 @@ Analysed from three sample files (2× 16:9, 1× 4:3) by disassembling
 
 ---
 
-## Layer 1: AES-128-CBC Encryption
+## Layer 1: AES-128-CBC encryption
 
-The entire `.bin` file is encrypted with AES-128-CBC.
+The entire `.bin` file uses AES-128-CBC encryption.
 
 | Parameter | Value |
 |-----------|-------|
@@ -32,9 +30,8 @@ The entire `.bin` file is encrypted with AES-128-CBC.
 | IV | First 16 bytes of the `.bin` file |
 | Payload | Bytes 16 through end of file |
 
-The key was extracted by disassembling `bindecrypt.exe` — it is written as 16
-individual byte constants into a stack buffer and passed directly to the AES
-initialisation function.
+Disassembly of `bindecrypt.exe` shows the key as 16 individual byte constants
+written to a stack buffer and passed directly to the AES initialisation function.
 
 ```sh
 openssl enc -d -aes-128-cbc \
@@ -46,9 +43,9 @@ openssl enc -d -aes-128-cbc \
 
 ---
 
-## Layer 2: Decrypted Data
+## Layer 2: Decrypted data
 
-### Header (bytes 0–19)
+### Header (bytes 0-19)
 
 | Offset | Length | Description |
 |--------|--------|-------------|
@@ -59,9 +56,9 @@ openssl enc -d -aes-128-cbc \
 | `0x10` | 1 | **Format flag** (sep byte) |
 | `0x11` | 3 | Format-specific metadata |
 
-#### Widescreen Detection
+#### Widescreen detection
 
-The widescreen flag sits **8 bytes before the JPEG data start** in both the raw and
+The widescreen flag is stored **8 bytes before the JPEG data start** in both the raw and
 LZSS paths:
 
 | Path | JPEG starts at | Flag at |
@@ -72,7 +69,7 @@ LZSS paths:
 If the flag byte is non-zero the screenshot was taken in 16:9 mode; zero means 4:3.
 This applies to both raw and LZSS files.
 
-### Format Flag (byte 0x10)
+### Format flag (byte 0x10)
 
 | Value | Format | JPEG offset |
 |-------|--------|-------------|
@@ -81,9 +78,9 @@ This applies to both raw and LZSS files.
 
 ---
 
-## Layer 3 (LZSS path): LZSS Decompression
+## Layer 3 (LZSS path): LZSS decompression
 
-Only applies when the format flag is not `0x00`.
+This path applies when the format flag is not `0x00`.
 
 ### Input
 
@@ -114,11 +111,11 @@ For each control byte (1 byte, bits read MSB first):
           Copy `length` bytes from (output_end - distance)
 ```
 
-> ⚠️ **Implementation note:** In the 3-byte token length formula, use `+` not `|`
-> to combine the nibbles. Although the nibbles occupy different bit positions
-> (making `|` and `+` usually equivalent), the addition of `0x11` (= 17, which has
-> bit 0 set) can then produce wrong results when `|`-ing the high nibble of B2.
-> This causes subtle off-by-one errors in copy lengths that corrupt the output.
+> **Implementation note:** In the 3-byte token length formula, combine the nibbles
+> with `+`, not `|`. The nibbles occupy different bit positions, so `|` and `+`
+> are usually equivalent. However, adding `0x11` (= 17), whose bit 0 is set, can
+> produce incorrect results when `|` combines the high nibble of B2. This causes
+> off-by-one errors in copy lengths that corrupt the output.
 
 ### Output Offset
 
@@ -127,9 +124,9 @@ The first 60 bytes are an internal header (typically zero-padded with some metad
 
 ---
 
-## Layer 3 (raw path): Raw JPEG Extraction
+## Layer 3 (raw path): Raw JPEG extraction
 
-When format flag = `0x00`: the JPEG starts at byte **76** of the decrypted data.
+When the format flag is `0x00`, the JPEG starts at byte **76** of the decrypted data.
 
 ```
 76 = 16 (header) + 1 (sep byte = 0x00) + 59 (skipped by out2jpg)
@@ -137,7 +134,7 @@ When format flag = `0x00`: the JPEG starts at byte **76** of the decrypted data.
 
 ---
 
-## Aspect Ratio (Wii 16:9)
+## Aspect ratio (Wii 16:9)
 
 The Wii always outputs **640 × 480 pixels** regardless of the screen format setting.
 In 16:9 mode the pixels are non-square (wider). To display a 16:9 screenshot
@@ -150,7 +147,7 @@ Output resolution: 854 × 480
 
 ---
 
-## Summary: Full Decode Pipeline
+## Summary: Full decode pipeline
 
 ```
 file.bin
@@ -172,7 +169,7 @@ file.bin
 
 ---
 
-## Analysed Tools
+## Analyzed tools
 
 | File | Role |
 |------|------|
@@ -180,10 +177,10 @@ file.bin
 | `out2jpg.exe` | Header stripping + LZSS decompression → JPEG |
 | `cygwin1.dll` | Cygwin runtime (both EXEs are Cygwin binaries) |
 
-Both `.exe` files are stripped PE32 binaries (x86, Windows), compiled around 2008.
-Disassembly was done with `objdump`.
+Both `.exe` files are stripped PE32 binaries for x86 Windows, compiled around 2008.
+The disassembly used `objdump`.
 
-### Notable Addresses in `bindecrypt.exe`
+### Notable addresses in `bindecrypt.exe`
 
 | Address | Description |
 |---------|-------------|
@@ -194,7 +191,7 @@ Disassembly was done with `objdump`.
 | `0x4055B7` | AES-128 key expansion |
 | `0x402AB7` | AES-ECB single-block decryption (16 bytes) |
 
-### Notable Addresses in `out2jpg.exe`
+### Notable addresses in `out2jpg.exe`
 
 | Address | Description |
 |---------|-------------|
