@@ -1,0 +1,31 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Brawl Screenshot Converter">
+  <title>Brawl Screenshot Converter</title>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.20" stop-color="#fdf6d8"/>
+      <stop offset="0.45" stop-color="#f3d878"/>
+      <stop offset="0.55" stop-color="#cf9c2e"/>
+      <stop offset="0.90" stop-color="#f6e59d"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d5d5d"/>
+      <stop offset="0.55" stop-color="#1a1a1a"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <clipPath id="smash">
+      <path d="m0,0h54v155H0m0,25h54v92H0M115,0h160v155H115m0,25h160v92H115"/>
+    </clipPath>
+  </defs>
+
+  <path d="M150 118 l26-42h108l26 42z" fill="url(#body)"/>
+  <rect x="52" y="118" width="408" height="290" rx="34" fill="url(#body)"/>
+  <rect x="54" y="120" width="404" height="286" rx="32" fill="none" stroke="#7d7d82" stroke-width="4"/>
+  <rect x="366" y="150" width="58" height="30" rx="10" fill="#f3d878"/>
+  <circle cx="256" cy="266" r="114" fill="#e9e9eb"/>
+  <circle cx="256" cy="266" r="96" fill="#000"/>
+  <g transform="translate(160 170) scale(0.699)">
+    <g clip-path="url(#smash)">
+      <circle cx="137" cy="137" r="130" fill="url(#gold)"/>
+    </g>
+  </g>
+</svg>

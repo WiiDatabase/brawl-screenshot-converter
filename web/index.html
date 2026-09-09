@@ -7,7 +7,11 @@
     <title>Brawl Screenshot Converter</title>
     <meta name="description"
         content="Convert Super Smash Bros. Brawl screenshot .bin files to JPEG right in your browser. Widescreen shots supported.">
-    <link rel="icon" href="favicon.ico" sizes="16x16">
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1a1a1a">
     <link rel="preload" href="assets/converter.wasm" as="fetch" type="application/wasm" crossorigin>
 
     <meta property="og:type" content="website">
@@ -103,8 +107,17 @@
         }
 
         #logo {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
             transform: rotate(-2deg);
+        }
+
+        #logo img {
+            width: 86px;
+            height: 86px;
+            flex-shrink: 0;
+            filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.35));
         }
 
         #logo .line1,
@@ -439,6 +452,75 @@
             font-size: 10px;
             word-break: break-word;
         }
+
+        /* ── Service worker notice ───────────────────────────── */
+        #swnotice {
+            display: none;
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 100;
+            width: 280px;
+            background: #fff;
+            border: 1px solid #b0b0b4;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+        }
+
+        #swnotice.visible {
+            display: block;
+        }
+
+        #swnotice .caption {
+            background: linear-gradient(#3d3d3d, #000);
+            color: #fff;
+            font-weight: bold;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 8px 4px 16px;
+            position: relative;
+        }
+
+        #swnotice .caption::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 4px;
+            bottom: 4px;
+            width: 4px;
+            background: linear-gradient(#7fb3ff, #1a56c4);
+        }
+
+        #swnotice .body {
+            padding: 8px 10px 10px;
+        }
+
+        #swnotice p {
+            color: #555;
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        #swnotice .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #swdismiss {
+            background: none;
+            border: none;
+            color: #777;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 10px;
+            text-decoration: underline;
+        }
+
+        #swdismiss:hover {
+            color: #333;
+        }
     </style>
 </head>
 
@@ -453,8 +535,11 @@
 
     <div id="banner">
         <div id="logo">
-            <span class="line1">Brawl Screenshot</span>
-            <span class="line2">Converter!!</span>
+            <img src="icon.svg" alt="" width="86" height="86">
+            <span>
+                <span class="line1">Brawl Screenshot</span>
+                <span class="line2">Converter!!</span>
+            </span>
         </div>
         <div id="tagline">Converts Super Smash Bros. Brawl screenshots to JPEG</div>
     </div>
@@ -508,6 +593,17 @@
                 <button class="arrowlink" id="downloadAll">Download all</button>
             </div>
             <div id="results"></div>
+        </div>
+    </div>
+
+    <div id="swnotice" role="status" aria-live="polite">
+        <div class="caption" id="swtitle"></div>
+        <div class="body">
+            <p id="swtext"></p>
+            <div class="row">
+                <button class="arrowlink" id="swreload" hidden>Reload now</button>
+                <button id="swdismiss" type="button">Dismiss</button>
+            </div>
         </div>
     </div>
 
@@ -650,6 +746,73 @@
                 await new Promise((r) => setTimeout(r, 150));
             }
         });
+
+        /* ── Offline support and update notice ───────────────── */
+        const UPDATE_CHECK_INTERVAL = 60 * 60 * 1000;
+        const notice = document.getElementById("swnotice");
+        const noticeTitle = document.getElementById("swtitle");
+        const noticeText = document.getElementById("swtext");
+        const reloadBtn = document.getElementById("swreload");
+
+        function showNotice(title, text, withReload) {
+            noticeTitle.textContent = title;
+            noticeText.textContent = text;
+            reloadBtn.hidden = !withReload;
+            notice.classList.add("visible");
+        }
+
+        document.getElementById("swdismiss").addEventListener("click", () => {
+            notice.classList.remove("visible");
+        });
+
+        if ("serviceWorker" in navigator) {
+            // False means this page came up without a worker, so the install is the first one.
+            const hadController = Boolean(navigator.serviceWorker.controller);
+
+            window.addEventListener("load", async () => {
+                let registration;
+                try {
+                    registration = await navigator.serviceWorker.register("sw.js");
+                } catch {
+                    return;
+                }
+
+                function announce(worker) {
+                    if (hadController) {
+                        showNotice("New version", "A newer version of this page is ready. Converted images are lost on reload.", true);
+                        reloadBtn.onclick = () => worker.postMessage("SKIP_WAITING");
+                    } else {
+                        showNotice("Offline ready", "This page is cached and now works without a connection.", false);
+                    }
+                }
+
+                // register() can resolve after the worker is already past 'installing'.
+                function watch(worker) {
+                    if (!worker) return;
+                    if (worker.state === "installed" || worker.state === "activated") {
+                        announce(worker);
+                        return;
+                    }
+                    worker.addEventListener("statechange", () => {
+                        if (worker.state === "installed") announce(worker);
+                    });
+                }
+
+                watch(registration.installing || registration.waiting || (hadController ? null : registration.active));
+                registration.addEventListener("updatefound", () => watch(registration.installing));
+
+                setInterval(() => {
+                    if (navigator.onLine) registration.update();
+                }, UPDATE_CHECK_INTERVAL);
+            });
+
+            let reloading = false;
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
+                if (reloading || !hadController) return;
+                reloading = true;
+                window.location.reload();
+            });
+        }
     </script>
 </body>
 

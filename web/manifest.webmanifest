@@ -1,0 +1,30 @@
+{
+  "name": "Brawl Screenshot Converter",
+  "short_name": "Brawl Shots",
+  "description": "Convert Super Smash Bros. Brawl screenshot .bin files to JPEG right in your browser",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e4e4e6",
+  "theme_color": "#1a1a1a"
+}
