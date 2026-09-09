@@ -176,35 +176,28 @@
 
         #menu {
             background: #000;
-            padding: 10px 8px 14px;
-        }
-
-        #menu h2 {
-            border: 1px solid #fff;
-            color: #fff;
-            font-size: 10px;
-            letter-spacing: 0.25em;
-            text-transform: uppercase;
-            padding: 2px 8px;
-            margin-bottom: 10px;
-            font-weight: bold;
+            border: 1px solid #6e6e73;
+            padding: 5px;
         }
 
         .navbtn {
             display: flex;
             align-items: center;
-            gap: 8px;
-            background: linear-gradient(#4d4d4d, #1a1a1a 55%, #000);
-            border: 1px solid #555;
-            border-radius: 4px;
-            padding: 6px 8px;
-            margin-bottom: 6px;
+            gap: 9px;
+            background: linear-gradient(#333336, #141416 45%, #000);
+            border-top: 1px solid #3d3d42;
+            padding: 8px 8px 8px 14px;
             color: #fff;
             font-weight: bold;
-            font-size: 11px;
+            font-size: 12px;
+            letter-spacing: 0.05em;
             text-decoration: none;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
             position: relative;
-            overflow: hidden;
+        }
+
+        .navbtn:first-of-type {
+            border-top: none;
         }
 
         .navbtn::before {
@@ -213,27 +206,33 @@
             left: 0;
             top: 0;
             bottom: 0;
-            width: 4px;
+            width: 5px;
             background: var(--stripe, #c00);
         }
 
-        .navbtn:hover {
-            border-color: #999;
+        .navbtn:hover,
+        .navbtn.active {
+            background: linear-gradient(#4e4e53, #26262a 45%, #131316);
             color: #fff;
-            background: linear-gradient(#5d5d5d, #2a2a2a 55%, #000);
         }
 
         .navbtn .ico {
-            width: 22px;
-            height: 22px;
+            width: 30px;
+            height: 30px;
             flex-shrink: 0;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            background: linear-gradient(var(--ico1, #7fb3ff), var(--ico2, #1a56c4));
+            border-radius: 8px;
+            border: 1px solid #fff;
+            background: linear-gradient(#ffffff, #ededf1 48%, #bdbdc4 52%, #dcdce1);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
+        }
+
+        .navbtn .ico svg {
+            width: 17px;
+            height: 17px;
+            fill: #34343a;
         }
 
         /* ── Content ─────────────────────────────────────────── */
@@ -313,8 +312,10 @@
             border-color: #e86a00;
         }
 
-        #dropzone .icon {
-            font-size: 30px;
+        #dropzone .icon svg {
+            width: 38px;
+            height: 38px;
+            fill: #6f89ab;
         }
 
         #dropzone strong {
@@ -547,21 +548,41 @@
     <div id="page">
         <div id="sidebar">
             <div id="menu">
-                <a class="navbtn" href="#" onclick="return false" style="--stripe:#1a56c4">
-                    <span class="ico">📸</span>Converter
+                <a class="navbtn active" href="#" onclick="return false" style="--stripe:#1a56c4">
+                    <span class="ico">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M9 4l-1.2 2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.8L15 4H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+                        </svg>
+                    </span>Converter
                 </a>
                 <a class="navbtn"
                     href="https://github.com/WiiDatabase/brawl-screenshot-converter/blob/master/REVERSE_ENGINEERING.md"
-                    target="_blank" style="--stripe:#d40000; --ico1:#ff8a8a; --ico2:#a00000">
-                    <span class="ico">🔍</span>How it works
+                    target="_blank" style="--stripe:#d40000">
+                    <span class="ico">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.7-1.7-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z" />
+                        </svg>
+                    </span>Details
                 </a>
                 <a class="navbtn" href="https://github.com/WiiDatabase/brawl-screenshot-converter" target="_blank"
-                    style="--stripe:#2e9e3f; --ico1:#8fe09b; --ico2:#1c7a2c">
-                    <span class="ico">💾</span>Source code
+                    style="--stripe:#2e9e3f">
+                    <span class="ico">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M8.7 5.3L3 11l5.7 5.7 1.4-1.4L5.8 11l4.3-4.3-1.4-1.4zm6.6 0l-1.4 1.4L18.2 11l-4.3 4.3 1.4 1.4L21 11l-5.7-5.7z" />
+                        </svg>
+                    </span>Source Code
                 </a>
                 <a class="navbtn" href="https://github.com/WiiDatabase/brawl-screenshot-converter/releases"
-                    target="_blank" style="--stripe:#e8a000; --ico1:#ffd98a; --ico2:#c07f00">
-                    <span class="ico">⬇️</span>CLI download
+                    target="_blank" style="--stripe:#e8a000">
+                    <span class="ico">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M11 3v8.2L7.9 8.1 6.5 9.5 12 15l5.5-5.5-1.4-1.4L13 11.2V3h-2zM4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3h-2v2H6v-2H4z" />
+                        </svg>
+                    </span>CLI Download
                 </a>
             </div>
         </div>
@@ -581,7 +602,12 @@
             </div>
 
             <div id="dropzone" class="disabled" role="button" tabindex="0" aria-label="Select .bin files">
-                <div class="icon">📸</div>
+                <div class="icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M9 4l-1.2 2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.8L15 4H9zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+                    </svg>
+                </div>
                 <strong>Drop .bin file(s) here</strong>
                 <span>or click to choose files</span>
                 <input type="file" id="fileinput" accept=".bin" multiple hidden>
