@@ -73,12 +73,19 @@ python3 -m http.server -d site 8080
 `web/icon.svg` is the source of the two icon files:
 
 ```sh
-magick -background none web/icon.svg -trim +repage -resize 40x40 \
+magick -background none web/icon.svg -trim +repage -resize 48x48 \
     -background none -gravity center -extent 48x48 \
     -define icon:auto-resize=48,32,16 web/favicon.ico
 magick -size 512x512 radial-gradient:'#ffffff'-'#cfe0f5' /tmp/bg.png
 magick -background none web/icon.svg -trim +repage -resize 392x392 /tmp/cam.png
 magick /tmp/bg.png /tmp/cam.png -gravity center -composite PNG24:web/icon.png
+```
+
+`og-image.svg` in the repository root is the source of `web/og-image.png`. It
+draws the top bar and the banner at 1200x630 and needs the Arial Black font:
+
+```sh
+magick og-image.svg -strip PNG24:web/og-image.png
 ```
 
 ## How it works

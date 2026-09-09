@@ -1,0 +1,112 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#e9e9eb"/>
+      <stop offset="1" stop-color="#d8d8db"/>
+    </linearGradient>
+    <linearGradient id="goldtext" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.20" stop-color="#fdf6d8"/>
+      <stop offset="0.45" stop-color="#f3d878"/>
+      <stop offset="0.55" stop-color="#cf9c2e"/>
+      <stop offset="0.90" stop-color="#f6e59d"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="600" cy="255" r="526"
+      gradientTransform="translate(600 255) scale(1 0.5476) translate(-600 -255)">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="icongold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.20" stop-color="#fdf6d8"/>
+      <stop offset="0.45" stop-color="#f3d878"/>
+      <stop offset="0.55" stop-color="#cf9c2e"/>
+      <stop offset="0.90" stop-color="#f6e59d"/>
+    </linearGradient>
+    <linearGradient id="iconbody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d5d5d"/>
+      <stop offset="0.55" stop-color="#1a1a1a"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <clipPath id="iconsmash">
+      <path d="m0,0h54v155H0m0,25h54v92H0M115,0h160v155H115m0,25h160v92H115"/>
+    </clipPath>
+  </defs>
+
+  <rect x="0" y="82" width="1200" height="548" fill="#eef5fd"/>
+  <g fill="#cfe0f5">
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(0 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(10 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(20 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(30 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(40 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(50 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(60 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(70 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(80 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(90 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(100 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(110 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(120 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(130 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(140 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(150 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(160 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(170 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(180 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(190 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(200 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(210 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(220 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(230 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(240 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(250 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(260 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(270 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(280 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(290 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(300 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(310 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(320 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(330 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(340 600 255)"/>
+    <path d="M600 255L560.7-644.1H639.3Z" transform="rotate(350 600 255)"/>
+  </g>
+  <rect x="0" y="82" width="1200" height="548" fill="url(#glow)"/>
+
+  <rect x="0" y="0" width="1200" height="70" fill="url(#bar)"/>
+  <rect x="0" y="70" width="1200" height="12" fill="#000000"/>
+  <rect x="26" y="19" width="182" height="33" rx="16.5" fill="none" stroke="#8a8a8e" stroke-width="3"/>
+  <text x="117" y="43" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold"
+    font-size="19" letter-spacing="1.5" fill="#8a8a8e">Unofficial</text>
+  <text x="1174" y="48" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-weight="bold"
+    font-size="36" letter-spacing="-1" fill="#7d7d82">Wii<tspan font-size="14" font-weight="normal" dy="-14">™</tspan></text>
+
+  <g transform="rotate(-2 600 350)">
+    <g transform="translate(125 222) scale(0.4902)">
+      <path d="M150 118 l26-42h108l26 42z" fill="url(#iconbody)"/>
+      <rect x="52" y="118" width="408" height="290" rx="34" fill="url(#iconbody)"/>
+      <rect x="54" y="120" width="404" height="286" rx="32" fill="none" stroke="#7d7d82" stroke-width="4"/>
+      <rect x="366" y="150" width="58" height="30" rx="10" fill="#f3d878"/>
+      <circle cx="256" cy="266" r="114" fill="#e9e9eb"/>
+      <circle cx="256" cy="266" r="96" fill="#000"/>
+      <g transform="translate(160 170) scale(0.699)">
+        <g clip-path="url(#iconsmash)">
+          <circle cx="137" cy="137" r="130" fill="url(#icongold)"/>
+        </g>
+      </g>
+    </g>
+
+    <g font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic" letter-spacing="0.8">
+      <text x="392" y="320" font-size="72" fill="rgba(0,0,0,0.45)" transform="translate(5 6)">Brawl Screenshot</text>
+      <text x="392" y="320" font-size="72" fill="none" stroke="#2b1d00" stroke-width="6"
+        stroke-linejoin="round">Brawl Screenshot</text>
+      <text x="392" y="320" font-size="72" fill="url(#goldtext)">Brawl Screenshot</text>
+
+      <text x="392" y="424" font-size="110" fill="rgba(0,0,0,0.45)" transform="translate(5 6)">Converter!!</text>
+      <text x="392" y="424" font-size="110" fill="none" stroke="#2b1d00" stroke-width="6"
+        stroke-linejoin="round">Converter!!</text>
+      <text x="392" y="424" font-size="110" fill="url(#goldtext)">Converter!!</text>
+    </g>
+  </g>
+</svg>
