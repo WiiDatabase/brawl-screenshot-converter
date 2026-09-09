@@ -42,25 +42,35 @@ sed -e "s|assets/converter\.wasm|assets/converter.${wasm_hash}.wasm|g" \
 
 echo "→ Writing service worker"
 PRECACHE=(
-    "/index.html"
-    "/favicon.ico"
-    "/icon.svg"
-    "/icon.png"
-    "/manifest.webmanifest"
-    "/assets/converter.${wasm_hash}.wasm"
-    "/assets/wasm_exec.${js_hash}.js"
+    "index.html"
+    "favicon.ico"
+    "icon.svg"
+    "icon.png"
+    "manifest.webmanifest"
+    "assets/converter.${wasm_hash}.wasm"
+    "assets/wasm_exec.${js_hash}.js"
 )
 
 # Changes whenever a precached file changes, which is what retires the old cache.
 version=$(
-    for path in "${PRECACHE[@]}"; do
-        hash8 "${OUT_DIR}${path}"
+    for file in "${PRECACHE[@]}"; do
+        hash8 "$OUT_DIR/$file"
     done >"$OUT_DIR/.hashes"
     hash8 "$OUT_DIR/.hashes"
     rm -f "$OUT_DIR/.hashes"
 )
 
-assets_json=$(printf '"%s", ' "${PRECACHE[@]}")
+# Cloudflare Pages answers /index.html with a 308 to /, so cache the served URL.
+urls=()
+for file in "${PRECACHE[@]}"; do
+    if [[ $file == "index.html" ]]; then
+        urls+=("/")
+    else
+        urls+=("/$file")
+    fi
+done
+
+assets_json=$(printf '"%s", ' "${urls[@]}")
 sed -e "s|__VERSION__|${version}|" \
     -e "s|__ASSETS__|[${assets_json%, }]|" \
     "$SRC_DIR/sw.js" >"$OUT_DIR/sw.js"

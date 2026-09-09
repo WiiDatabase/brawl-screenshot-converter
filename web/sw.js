@@ -4,11 +4,32 @@ const ASSETS = __ASSETS__;
 
 const CACHE = `brawl-screenshot-converter-${VERSION}`;
 
+// A Response that followed a redirect cannot answer a navigation, and the decoded
+// body still carries the Content-Encoding of the wire format. Rebuilding drops both.
+async function storable(response) {
+    const type = response.headers.get('content-type');
+    return new Response(await response.blob(), {
+        status: 200,
+        headers: type ? { 'content-type': type } : undefined,
+    });
+}
+
 self.addEventListener('install', (event) => {
-    // 'reload' skips the HTTP cache, where a stale copy of a file with a stable name
-    // may still be fresh.
-    const requests = ASSETS.map((url) => new Request(url, { cache: 'reload' }));
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
+    event.waitUntil(
+        caches.open(CACHE).then((cache) =>
+            Promise.all(
+                ASSETS.map(async (url) => {
+                    // 'reload' skips the HTTP cache, where a stale copy of a file with a
+                    // stable name may still be fresh.
+                    const response = await fetch(url, { cache: 'reload' });
+                    if (!response.ok) {
+                        throw new Error(`${url} responded ${response.status}`);
+                    }
+                    await cache.put(url, await storable(response));
+                }),
+            ),
+        ),
+    );
 });
 
 self.addEventListener('activate', (event) => {
@@ -37,7 +58,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    const key = request.mode === 'navigate' ? '/index.html' : request;
+    const key = request.mode === 'navigate' ? '/' : request;
     event.respondWith(
         caches.open(CACHE).then((cache) =>
             cache.match(key).then((cached) => cached || fetch(request)),
